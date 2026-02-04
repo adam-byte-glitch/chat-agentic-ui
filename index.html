@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Input UI</title>
+    <style>
+        * 
+{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        
+}
+
+        body 
+{
+            background: #0a0a0f;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            overflow: hidden;
+        
+}
+
+        .background-text 
+{
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        
+}
+
+        .bg-text-layer 
+{
+            position: absolute;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.03);
+            font-family: 'Courier New', monospace;
+            letter-spacing: 8px;
+            line-height: 2;
+            user-select: none;
+            white-space: pre;
+        
+}
+
+        .bg-text-left 
+{
+            left: 15%;
+            top: 35%;
+            transform: translateY(-50%);
+        
+}
+
+        .bg-text-right 
+{
+            right: 15%;
+            top: 55%;
+            transform: translateY(-50%);
+            text-align: right;
+        
+}
+
+        .container 
+{
+            position: relative;
+            width: 700px;
+        
+}
+
+        /* Outer glow container */
+        .glow-container 
+{
+            position: relative;
+            padding: 3px;
+            border-radius: 24px;
+            transition: transform 0.3s ease;
+        
+}
+
+        .glow-container:hover 
+{
+            transform: translateY(-2px);
+        
+}
+
+        /* Multi-layer glowing stroke effect */
+        .glow-stroke-outer 
+{
+            position: absolute;
+            inset: -2px;
+            border-radius: 26px;
+            background: linear-gradient(90deg, 
+                rgba(255, 100, 50, 0.6) 0%, 
+                rgba(255, 80, 80, 0.4) 20%, 
+                transparent 45%,
+                transparent 55%,
+                rgba(100, 100, 255, 0.4) 80%, 
+                rgba(150, 100, 255, 0.6) 100%
+            );
+            filter: blur(12px);
+            z-index: 0;
+            transition: all 0.4s ease;
+            opacity: 0.8;
+        
+}
+
+        .glow-container:hover .glow-stroke-outer 
+{
+            opacity: 1;
+            filter: blur(16px);
+            inset: -4px;
+            border-radius: 28px;
+            animation: pulse-glow-outer 2s ease-in-out infinite;
+        
+}
+
+        .glow-stroke-middle 
+{
+            position: absolute;
+            inset: 0px;
+            border-radius: 24px;
+            background: linear-gradient(90deg, 
+                rgba(255, 120, 70, 0.8) 0%, 
+                rgba(255, 100, 100, 0.5) 15%, 
+                transparent 40%,
+                transparent 60%,
+                rgba(120, 120, 255, 0.5) 85%, 
+                rgba(170, 120, 255, 0.8) 100%
+            );
+            filter: blur(6px);
+            z-index: 1;
+            transition: all 0.4s ease;
+            opacity: 0.9;
+        
+}
+
+        .glow-container:hover .glow-stroke-middle 
+{
+            opacity: 1;
+            filter: blur(10px);
+            animation: pulse-glow-middle 2s ease-in-out infinite 0.3s;
+        
+}
+
+        .glow-stroke-inner 
+{
+            position: absolute;
+            inset: 1px;
+            border-radius: 23px;
+            background: linear-gradient(90deg, 
+                rgba(255, 140, 90, 0.9) 0%, 
+                rgba(255, 120, 120, 0.6) 10%, 
+                rgba(255, 100, 100, 0.3) 25%,
+                transparent 40%,
+                transparent 60%,
+                rgba(140, 140, 255, 0.3) 75%,
+                rgba(140, 120, 255, 0.6) 90%, 
+                rgba(190, 140, 255, 0.9) 100%
+            );
+            filter: blur(3px);
+            z-index: 2;
+            transition: all 0.4s ease;
+        
+}
+
+        .glow-container:hover .glow-stroke-inner 
+{
+            filter: blur(5px);
+            inset: 0px;
+            border-radius: 24px;
+            animation: pulse-glow-inner 2s ease-in-out infinite 0.5s;
+        
+}
+
+        /* New corner glow layer with additive blending */
+        .corner-glow 
+{
+            position: absolute;
+            inset: -15px;
+            border-radius: 32px;
+            pointer-events: none;
+            z-index: 3;
+            mix-blend-mode: screen;
+            transition: all 0.4s ease;
+        
+}
+
+        .corner-glow::before 
+{
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, 
+                rgba(255, 120, 70, 1) 0%, 
+                rgba(255, 100, 60, 0.7) 25%,
+                rgba(255, 80, 50, 0.4) 45%,
+                transparent 65%
+            );
+            filter: blur(15px);
+            border-radius: 50%;
+            transition: all 0.4s ease;
+        
+}
+
+        .corner-glow::after 
+{
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, 
+                rgba(120, 120, 255, 1) 0%, 
+                rgba(140, 120, 255, 0.7) 25%,
+                rgba(160, 140, 255, 0.4) 45%,
+                transparent 65%
+            );
+            filter: blur(15px);
+            border-radius: 50%;
+            transition: all 0.4s ease;
+        
+}
+
+        .glow-container:hover .corner-glow::before 
+{
+            width: 220px;
+            height: 220px;
+            filter: blur(20px);
+            animation: pulse-corner-left 1.5s ease-in-out infinite;
+        
+}
+
+        .glow-container:hover .corner-glow::after 
+{
+            width: 220px;
+            height: 220px;
+            filter: blur(20px);
+            animation: pulse-corner-right 1.5s ease-in-out infinite 0.2s;
+        
+}
+
+        @keyframes pulse-glow-outer 
+{
+            0%, 100% 
+{
+                opacity: 1;
+                filter: blur(16px);
+            
+}
+            50% 
+{
+                opacity: 0.7;
+                filter: blur(20px);
+            
+}
+        
+}
+
+        @keyframes pulse-glow-middle 
+{
+            0%, 100% 
+{
+                opacity: 1;
+                filter: blur(10px);
+            
+}
+            50% 
+{
+                opacity: 0.8;
+                filter: blur(14px);
+            
+}
+        
+}
+
+        @keyframes pulse-glow-inner 
+{
+            0%, 100% 
+{
+                opacity: 1;
+                filter: blur(5px);
+            
+}
+            50% 
+{
+                opacity: 0.9;
+                filter: blur(7px);
+            
+}
+        
+}
+
+        @keyframes pulse-corner-left 
+{
+            0%, 100% 
+{
+                transform: scale(1);
+                opacity: 1;
+            
+}
+            50% 
+{
+                transform: scale(1.1);
+                opacity: 0.8;
+            
+}
+        
+}
+
+        @keyframes pulse-corner-right 
+{
+            0%, 100% 
+{
+                transform: scale(1);
+                opacity: 1;
+            
+}
+            50% 
+{
+                transform: scale(1.1);
+                opacity: 0.8;
+            
+}
+        
+}
+
+        .input-wrapper 
+{
+            position: relative;
+            background: rgba(12, 12, 20, 0.98);
+            border-radius: 21px;
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            z-index: 4;
+            box-shadow: 
+                inset 0 1px 1px rgba(255, 255, 255, 0.05),
+                0 20px 40px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+        
+}
+
+        .glow-container:hover .input-wrapper 
+{
+            background: rgba(15, 15, 25, 0.98);
+            border-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 
+                inset 0 1px 1px rgba(255, 255, 255, 0.08),
+                0 25px 50px rgba(0, 0, 0, 0.5);
+        
+}
+
+        .input-row 
+{
+            width: 100%;
+        
+}
+
+        .input-field 
+{
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 15px;
+            font-weight: 400;
+            padding: 4px 0;
+            font-family: inherit;
+            transition: color 0.3s ease;
+        
+}
+
+        .glow-container:hover .input-field 
+{
+            color: rgba(255, 255, 255, 1);
+        
+}
+
+        .input-field::placeholder 
+{
+            color: rgba(255, 255, 255, 0.35);
+            transition: color 0.3s ease;
+        
+}
+
+        .glow-container:hover .input-field::placeholder 
+{
+            color: rgba(255, 255, 255, 0.45);
+        
+}
+
+        .controls-row 
+{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        
+}
+
+        .btn 
+{
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        
+}
+
+        .btn:hover 
+{
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        
+}
+
+        .btn-icon 
+{
+            width: 14px;
+            height: 14px;
+            opacity: 0.8;
+        
+}
+
+        .btn-add 
+{
+            padding: 8px;
+            border-radius: 50%;
+            min-width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        
+}
+
+        .btn-add svg 
+{
+            width: 16px;
+            height: 16px;
+        
+}
+
+        .btn-voice 
+{
+            padding: 8px 14px;
+        
+}
+
+        .btn-send 
+{
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
+            padding: 0;
+            flex-shrink: 0;
+        
+}
+
+        .btn-send:hover 
+{
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.5);
+        
+}
+
+        .btn-send svg 
+{
+            width: 16px;
+            height: 16px;
+            color: white;
+        
+}
+
+        .left-controls 
+{
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        
+}
+
+        .right-controls 
+{
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        
+}
+
+        .chevron 
+{
+            width: 12px;
+            height: 12px;
+            opacity: 0.6;
+        
+}
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="background-text">
+        <div class="bg-text-layer bg-text-left">ABCDEFGHIJKLM
+NOPQRSTUVWXYZ
+abcdefghijklm
+nopqrstuvwxyz</div>
+        <div class="bg-text-layer bg-text-right">0123456789
+ABCDEFGHIJ
+KLMNOPQRST
+UVWXYZ0123</div>
+    </div>
+
+    <div class="container">
+        <div class="glow-container">
+            <div class="glow-stroke-outer"></div>
+            <div class="glow-stroke-middle"></div>
+            <div class="glow-stroke-inner"></div>
+            <div class="corner-glow"></div>
+            <div class="input-wrapper">
+                <div class="input-row">
+                    <input type="text" class="input-field" placeholder="Ask anything...">
+                </div>
+
+                <div class="controls-row">
+                    <div class="left-controls">
+                        <button class="btn btn-add">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </button>
+
+                        <button class="btn">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                                <path d="M2 17l10 5 10-5"></path>
+                                <path d="M2 12l10 5 10-5"></path>
+                            </svg>
+                            Normal
+                            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+
+                        <button class="btn">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path d="M12 1v6m0 6v6m4.22-10.22l4.24-4.24M6.34 6.34L2.1 2.1m17.9 17.9l-4.24-4.24M6.34 17.66l-4.24 4.24M23 12h-6m-6 0H1m20.24-4.24l-4.24 4.24M6.34 6.34l-4.24-4.24"></path>
+                            </svg>
+                            DeepThink
+                            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="right-controls">
+                        <button class="btn btn-voice">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <rect x="6" y="4" width="4" height="10" rx="2"></rect>
+                                <rect x="14" y="4" width="4" height="10" rx="2"></rect>
+                                <path d="M3 12v2a6 6 0 0 0 12 0v-2" stroke="currentColor" stroke-width="2" fill="none"></path>
+                            </svg>
+                            Voice
+                        </button>
+
+                        <button class="btn-send">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
